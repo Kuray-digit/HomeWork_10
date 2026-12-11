@@ -3,7 +3,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using Program.Models;
 
 namespace Program.Classes
 {
@@ -17,6 +16,8 @@ namespace Program.Classes
 
         private readonly Queue transactions = new Queue();
         private bool disposed = false;
+
+        public static string LogPath { get; set; } = "transactions.txt";
 
         public string AccountNumber => accountNumber;
         public decimal Balance => balance;
@@ -215,7 +216,7 @@ namespace Program.Classes
 
                     lines.Add("");
 
-                    File.AppendAllLines(HomeWork8.LogPath, lines);
+                    File.AppendAllLines(LogPath, lines);
                 }
                 catch (Exception ex)
                 {
