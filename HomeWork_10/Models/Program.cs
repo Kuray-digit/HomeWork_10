@@ -7,56 +7,32 @@ namespace Program.Models
     {
         static void Main(string[] args)
         {
-            RationalNumber a = new RationalNumber(1, 2);
-            RationalNumber b = new RationalNumber(3, 4);
+            ComplexNumber a = new ComplexNumber(3, 4);
+            ComplexNumber b = new ComplexNumber(2, 5);
 
-            Console.WriteLine("Исходные дроби:");
+            Console.WriteLine("Исходные комплексные числа:");
             Console.WriteLine($"a = {a}");
             Console.WriteLine($"b = {b}");
 
             Console.WriteLine("\nАрифметические операции:");
+
             Console.WriteLine($"a + b = {a + b}");
             Console.WriteLine($"a - b = {a - b}");
             Console.WriteLine($"a * b = {a * b}");
-            Console.WriteLine($"a / b = {a / b}");
-            Console.WriteLine($"a % b = {a % b}");
 
-            Console.WriteLine("\nОператоры сравнения:");
+            Console.WriteLine("\nПроверка равенства:");
+
             Console.WriteLine($"a == b: {a == b}");
             Console.WriteLine($"a != b: {a != b}");
-            Console.WriteLine($"a < b: {a < b}");
-            Console.WriteLine($"a > b: {a > b}");
-            Console.WriteLine($"a <= b: {a <= b}");
-            Console.WriteLine($"a >= b: {a >= b}");
 
-            Console.WriteLine("\nМетод Equals:");
-            Console.WriteLine(a.Equals(b));
+            Console.WriteLine("\nПроверка Equals:");
 
-            Console.WriteLine("\nИнкремент и декремент:");
-            RationalNumber c = new RationalNumber(1, 2);
+            Console.WriteLine($"a.Equals(b): {a.Equals(b)}");
 
-            Console.WriteLine($"c = {c}");
-            Console.WriteLine($"c++ = {++c}");
-            Console.WriteLine($"c-- = {--c}");
+            ComplexNumber c = new ComplexNumber(3, 4);
 
-            Console.WriteLine("\nПреобразование типов:");
-
-            RationalNumber fromInt = 5;
-            Console.WriteLine($"int -> RationalNumber: {fromInt}");
-
-            RationalNumber fromFloat = (RationalNumber)0.75f;
-            Console.WriteLine($"float -> RationalNumber: {fromFloat}");
-
-            int intValue = (int)b;
-            Console.WriteLine($"RationalNumber -> int: {intValue}");
-
-            float floatValue = b;
-            Console.WriteLine($"RationalNumber -> float: {floatValue}");
-
-            Console.WriteLine("\nСокращение дроби:");
-
-            RationalNumber d = new RationalNumber(6, 8);
-            Console.WriteLine($"6/8 = {d}");
+            Console.WriteLine($"a.Equals(c): {a.Equals(c)}");
+            Console.WriteLine($"a == c: {a == c}");
 
             Console.ReadKey();
         }
