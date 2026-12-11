@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using Program.Classes;
 
@@ -10,7 +11,7 @@ namespace Program.Models
 
         static void Main(string[] args)
         {
-            if (args != null && args.Length > 0 && !string.IsNullOrWhiteSpace(args[0]))
+            if (args.Length > 0 && !string.IsNullOrWhiteSpace(args[0]))
             {
                 LogPath = args[0];
             }
@@ -35,18 +36,39 @@ namespace Program.Models
 
                 string choice = Console.ReadLine() ?? "";
 
-                Console.WriteLine("\n");
-
                 switch (choice)
                 {
-                    case "1": CreateAccount(factory); break;
-                    case "2": ShowAllAccounts(factory); break;
-                    case "3": DepositToAccount(factory); break;
-                    case "4": WithdrawFromAccount(factory); break;
-                    case "5": TransferBetweenAccounts(factory); break;
-                    case "6": ShowAccountTransactions(factory); break;
-                    case "7": CloseAccount(factory); break;
-                    case "0": running = false; break;
+                    case "1":
+                        CreateAccount(factory);
+                        break;
+
+                    case "2":
+                        ShowAllAccounts(factory);
+                        break;
+
+                    case "3":
+                        DepositToAccount(factory);
+                        break;
+
+                    case "4":
+                        WithdrawFromAccount(factory);
+                        break;
+
+                    case "5":
+                        TransferBetweenAccounts(factory);
+                        break;
+
+                    case "6":
+                        ShowAccountTransactions(factory);
+                        break;
+
+                    case "7":
+                        CloseAccount(factory);
+                        break;
+
+                    case "0":
+                        running = false;
+                        break;
 
                     default:
                         Console.WriteLine("Неверный выбор. Попробуйте снова.");
@@ -54,9 +76,9 @@ namespace Program.Models
                 }
             }
 
-            foreach (BankAccount acc in factory.GetAllAccounts())
+            foreach (BankAccount account in factory.GetAllAccounts())
             {
-                acc.Dispose();
+                factory.CloseAccount(account.AccountNumber);
             }
 
             Console.WriteLine($"Проводки сохранены в файл: {LogPath}");
@@ -66,13 +88,11 @@ namespace Program.Models
         static void CreateAccount(BankAccountFactory factory)
         {
             Console.Write("Введите начальный баланс: ");
-
             decimal initialBalance = ReadDecimal();
 
             Console.WriteLine("Выберите тип счета:");
-            Console.WriteLine("  1 - current");
-            Console.WriteLine("  2 - saving");
-
+            Console.WriteLine("1 - current");
+            Console.WriteLine("2 - saving");
             Console.Write("Ваш выбор: ");
 
             int typeChoice = ReadInt();
@@ -81,11 +101,19 @@ namespace Program.Models
                 ? BankCards.saving
                 : BankCards.current;
 
-            string accountNumber = factory.CreateAccount(initialBalance, type);
+            string accountNumber =
+                factory.CreateAccount(initialBalance, type);
 
-            BankAccount newAccount = factory.GetAccount(accountNumber);
+            BankAccount? newAccount =
+                factory.GetAccount(accountNumber);
 
-            Console.WriteLine($"Создан счет {accountNumber} с балансом {newAccount.Balance} (тип: {newAccount.AccountType}).");
+            if (newAccount != null)
+            {
+                Console.WriteLine(
+                    $"Создан счет {accountNumber}. " +
+                    $"Баланс: {newAccount.Balance}. " +
+                    $"Тип: {newAccount.AccountType}.");
+            }
         }
 
         static void ShowAllAccounts(BankAccountFactory factory)
@@ -102,21 +130,20 @@ namespace Program.Models
 
             for (int i = 0; i < accounts.Count; i++)
             {
-                Console.Write($"\n[{i + 1}] ");
-
+                Console.WriteLine($"\n[{i + 1}]");
                 accounts[i].PrintInfo();
             }
         }
 
         static void DepositToAccount(BankAccountFactory factory)
         {
-            BankAccount account = ChooseAccount(factory, "Выберите счет для пополнения");
+            BankAccount? account =
+                ChooseAccount(factory, "Выберите счет для пополнения");
 
             if (account == null)
                 return;
 
             Console.Write("Введите сумму пополнения: ");
-
             decimal amount = ReadDecimal();
 
             account.Deposit(amount);
@@ -124,13 +151,13 @@ namespace Program.Models
 
         static void WithdrawFromAccount(BankAccountFactory factory)
         {
-            BankAccount account = ChooseAccount(factory, "Выберите счет для снятия");
+            BankAccount? account =
+                ChooseAccount(factory, "Выберите счет для снятия");
 
             if (account == null)
                 return;
 
             Console.Write("Введите сумму снятия: ");
-
             decimal amount = ReadDecimal();
 
             account.Withdraw(amount);
@@ -140,22 +167,24 @@ namespace Program.Models
         {
             if (factory.GetAllAccounts().Count < 2)
             {
-                Console.WriteLine("Для перевода нужно как минимум два счета.");
+                Console.WriteLine(
+                    "Для перевода необходимо как минимум два счета.");
                 return;
             }
 
-            BankAccount from = ChooseAccount(factory, "Выберите счет ОТПРАВИТЕЛЯ");
+            BankAccount? from =
+                ChooseAccount(factory, "Выберите счет ОТПРАВИТЕЛЯ");
 
             if (from == null)
                 return;
 
-            BankAccount to = ChooseAccount(factory, "Выберите счет ПОЛУЧАТЕЛЯ");
+            BankAccount? to =
+                ChooseAccount(factory, "Выберите счет ПОЛУЧАТЕЛЯ");
 
             if (to == null)
                 return;
 
             Console.Write("Введите сумму перевода: ");
-
             decimal amount = ReadDecimal();
 
             from.TransferTo(to, amount);
@@ -163,7 +192,8 @@ namespace Program.Models
 
         static void ShowAccountTransactions(BankAccountFactory factory)
         {
-            BankAccount account = ChooseAccount(factory, "Выберите счет для просмотра операций");
+            BankAccount? account =
+                ChooseAccount(factory, "Выберите счет для просмотра операций");
 
             if (account == null)
                 return;
@@ -174,7 +204,6 @@ namespace Program.Models
         static void CloseAccount(BankAccountFactory factory)
         {
             Console.Write("Введите номер счета для закрытия: ");
-
             string accountNumber = Console.ReadLine() ?? "";
 
             if (factory.CloseAccount(accountNumber))
@@ -183,17 +212,21 @@ namespace Program.Models
             }
             else
             {
-                Console.WriteLine($"Счет с номером {accountNumber} не найден.");
+                Console.WriteLine(
+                    $"Счет с номером {accountNumber} не найден.");
             }
         }
 
-        static BankAccount ChooseAccount(BankAccountFactory factory, string prompt)
+        static BankAccount? ChooseAccount(
+            BankAccountFactory factory,
+            string prompt)
         {
             List<BankAccount> accounts = factory.GetAllAccounts();
 
             if (accounts.Count == 0)
             {
-                Console.WriteLine("Счетов пока нет. Сначала создайте счет.");
+                Console.WriteLine(
+                    "Счетов пока нет. Сначала создайте счет.");
                 return null;
             }
 
@@ -201,13 +234,11 @@ namespace Program.Models
 
             for (int i = 0; i < accounts.Count; i++)
             {
-                Console.Write($"[{i + 1}] ");
-
+                Console.WriteLine($"\n[{i + 1}]");
                 accounts[i].PrintInfo();
             }
 
             Console.Write("Введите номер счета из списка: ");
-
             int index = ReadInt();
 
             if (index < 1 || index > accounts.Count)
@@ -230,7 +261,8 @@ namespace Program.Models
                     return result;
                 }
 
-                Console.Write("Ошибка: введите корректное число. Попробуйте снова: ");
+                Console.Write(
+                    "Ошибка: введите корректное число. Попробуйте снова: ");
             }
         }
 
@@ -245,7 +277,8 @@ namespace Program.Models
                     return result;
                 }
 
-                Console.Write("Ошибка: введите корректное целое число. Попробуйте снова: ");
+                Console.Write(
+                    "Ошибка: введите целое число. Попробуйте снова: ");
             }
         }
     }

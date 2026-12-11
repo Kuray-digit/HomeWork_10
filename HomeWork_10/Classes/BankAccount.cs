@@ -11,12 +11,11 @@ namespace Program.Classes
     {
         private static int lastAccountNumber = 0;
 
-        private string accountNumber;
+        private readonly string accountNumber;
         private decimal balance;
         private BankCards accountType;
 
-        private Queue transactions = new Queue();
-
+        private readonly Queue transactions = new Queue();
         private bool disposed = false;
 
         public string AccountNumber => accountNumber;
@@ -64,62 +63,75 @@ namespace Program.Classes
 
         public void Deposit(decimal amount)
         {
+            if (disposed)
+            {
+                Console.WriteLine("Ошибка: счет уже закрыт.");
+                return;
+            }
+
             if (amount <= 0)
             {
-                Console.WriteLine($"Ошибка: сумма пополнения должна быть больше нуля (введено: {amount}).");
+                Console.WriteLine("Сумма пополнения должна быть больше нуля.");
                 return;
             }
 
             balance += amount;
             transactions.Enqueue(new BankTransaction(amount));
 
-            Console.WriteLine($"Счет {accountNumber} пополнен на {amount}. Текущий баланс: {balance}");
+            Console.WriteLine(
+                $"Счет {accountNumber} пополнен на {amount}. Баланс: {balance}");
         }
 
         public void Withdraw(decimal amount)
         {
+            if (disposed)
+            {
+                Console.WriteLine("Ошибка: счет уже закрыт.");
+                return;
+            }
+
             if (amount <= 0)
             {
-                Console.WriteLine($"Ошибка: сумма снятия должна быть больше нуля (введено: {amount}).");
+                Console.WriteLine("Сумма снятия должна быть больше нуля.");
                 return;
             }
 
             if (amount > balance)
             {
-                Console.WriteLine($"Ошибка: недостаточно средств. Запрошено: {amount}, доступно: {balance}.");
+                Console.WriteLine("Недостаточно средств на счете.");
                 return;
             }
 
             balance -= amount;
             transactions.Enqueue(new BankTransaction(-amount));
 
-            Console.WriteLine($"Со счета {accountNumber} снято {amount}. Остаток: {balance}");
+            Console.WriteLine(
+                $"Со счета {accountNumber} снято {amount}. Остаток: {balance}");
         }
 
         public void TransferTo(BankAccount targetAccount, decimal amount)
         {
-            if (targetAccount == null)
+            if (disposed || targetAccount.disposed)
             {
-                Console.WriteLine("Ошибка: счет получателя не указан (null).");
+                Console.WriteLine("Ошибка: один из счетов закрыт.");
                 return;
             }
 
             if (targetAccount == this)
             {
-                Console.WriteLine("Ошибка: нельзя перевести деньги на тот же самый счет.");
+                Console.WriteLine("Нельзя перевести деньги на тот же счет.");
                 return;
             }
 
             if (amount <= 0)
             {
-                Console.WriteLine($"Ошибка: сумма перевода должна быть больше нуля (введено: {amount}).");
+                Console.WriteLine("Сумма перевода должна быть больше нуля.");
                 return;
             }
 
             if (amount > balance)
             {
-                Console.WriteLine($"Ошибка перевода: недостаточно средств на счете {accountNumber}. " +
-                                  $"Запрошено: {amount}, доступно: {balance}.");
+                Console.WriteLine("Недостаточно средств для перевода.");
                 return;
             }
 
@@ -129,9 +141,9 @@ namespace Program.Classes
             transactions.Enqueue(new BankTransaction(-amount));
             targetAccount.transactions.Enqueue(new BankTransaction(amount));
 
-            Console.WriteLine($"Перевод {amount} со счета {accountNumber} на счет {targetAccount.accountNumber} выполнен.");
-            Console.WriteLine($"Баланс отправителя {accountNumber}: {balance}");
-            Console.WriteLine($"Баланс получателя {targetAccount.accountNumber}: {targetAccount.balance}");
+            Console.WriteLine(
+                $"Перевод {amount} со счета {accountNumber} " +
+                $"на счет {targetAccount.accountNumber} выполнен.");
         }
 
         public void PrintInfo()
@@ -152,11 +164,15 @@ namespace Program.Classes
                 return;
             }
 
-            foreach (BankTransaction t in transactions)
+            foreach (BankTransaction transaction in transactions)
             {
-                string kind = t.Amount >= 0 ? "пополнение" : "снятие";
+                string kind = transaction.Amount >= 0
+                    ? "пополнение"
+                    : "снятие";
 
-                Console.WriteLine($"{t.Time:dd.MM.yyyy HH:mm:ss} | {kind} | {Math.Abs(t.Amount)}");
+                Console.WriteLine(
+                    $"{transaction.Time:dd.MM.yyyy HH:mm:ss} | " +
+                    $"{kind} | {Math.Abs(transaction.Amount)}");
             }
         }
 
@@ -185,11 +201,15 @@ namespace Program.Classes
                     }
                     else
                     {
-                        foreach (BankTransaction t in transactions)
+                        foreach (BankTransaction transaction in transactions)
                         {
-                            string kind = t.Amount >= 0 ? "пополнение" : "снятие";
+                            string kind = transaction.Amount >= 0
+                                ? "пополнение"
+                                : "снятие";
 
-                            lines.Add($"{t.Time:dd.MM.yyyy HH:mm:ss} | {kind} | {Math.Abs(t.Amount)}");
+                            lines.Add(
+                                $"{transaction.Time:dd.MM.yyyy HH:mm:ss} | " +
+                                $"{kind} | {Math.Abs(transaction.Amount)}");
                         }
                     }
 
@@ -199,7 +219,8 @@ namespace Program.Classes
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Ошибка записи в файл: {ex.Message}");
+                    Console.WriteLine(
+                        $"Ошибка записи в файл: {ex.Message}");
                 }
 
                 transactions.Clear();
