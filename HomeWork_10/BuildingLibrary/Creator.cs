@@ -40,13 +40,15 @@ namespace HomeWork_6.Classes
 
         public static Building? GetBuild(int buildingNumber)
         {
-            if (buildings.TryGetValue(buildingNumber, out Building? building))
+            if (buildings.TryGetValue(
+                buildingNumber,
+                out Building? building))
             {
                 return building;
             }
 
             return null;
-        }   
+        }
 
         public static bool DeleteBuild(int buildingNumber)
         {

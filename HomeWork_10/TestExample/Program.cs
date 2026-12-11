@@ -1,8 +1,7 @@
 ﻿
 using System;
-using HomeWork_6.Classes;
 
-namespace HomeWork_6.Models
+namespace HomeWork_6.Classes
 {
     class Program
     {

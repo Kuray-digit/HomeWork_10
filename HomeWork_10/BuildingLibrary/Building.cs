@@ -69,7 +69,7 @@ namespace HomeWork_6.Classes
             return lastBuildingNumber;
         }
 
-        // Конструктор доступен фабрике внутри сборки.
+        // Конструктор доступен классам внутри сборки.
         internal Building(double height, int floors, int apartments, int entrances)
         {
             buildingNumber = GenerateBuildingNumber();
