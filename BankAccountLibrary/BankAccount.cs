@@ -62,6 +62,44 @@ namespace Program.Classes
             accountType = type;
         }
 
+        public static bool operator ==(BankAccount? left, BankAccount? right)
+        {
+            if (ReferenceEquals(left, right))
+                return true;
+
+            if (left is null || right is null)
+                return false;
+
+            return left.accountNumber == right.accountNumber
+                && left.balance == right.balance
+                && left.accountType == right.accountType;
+        }
+
+        public static bool operator !=(BankAccount? left, BankAccount? right)
+        {
+            return !(left == right);
+        }
+
+        public override bool Equals(object? obj)
+        {
+            if (obj is not BankAccount other)
+                return false;
+
+            return this == other;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(accountNumber, balance, accountType);
+        }
+
+        public override string ToString()
+        {
+            return $"Номер счета: {accountNumber}, " +
+                   $"Баланс: {balance}, " +
+                   $"Тип счета: {accountType}";
+        }
+
         public void Deposit(decimal amount)
         {
             if (disposed)

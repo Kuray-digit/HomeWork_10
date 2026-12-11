@@ -16,6 +16,8 @@ namespace Program.Models
                 LogPath = args[0];
             }
 
+            BankAccount.LogPath = LogPath;
+
             BankAccountFactory factory = new BankAccountFactory();
 
             bool running = true;
@@ -30,6 +32,7 @@ namespace Program.Models
                 Console.WriteLine("5. Перевести между счетами");
                 Console.WriteLine("6. Показать операции по счету");
                 Console.WriteLine("7. Закрыть счет");
+                Console.WriteLine("8. Проверить сравнение счетов");
                 Console.WriteLine("0. Выход");
 
                 Console.Write("Выберите действие: ");
@@ -64,6 +67,10 @@ namespace Program.Models
 
                     case "7":
                         CloseAccount(factory);
+                        break;
+
+                    case "8":
+                        TestAccountComparison(factory);
                         break;
 
                     case "0":
@@ -215,6 +222,59 @@ namespace Program.Models
                 Console.WriteLine(
                     $"Счет с номером {accountNumber} не найден.");
             }
+        }
+
+        // Проверка переопределенных операторов и методов
+        static void TestAccountComparison(BankAccountFactory factory)
+        {
+            Console.WriteLine("\n--- Проверка сравнения счетов ---");
+
+            string firstNumber =
+                factory.CreateAccount(1000m, BankCards.current);
+
+            string secondNumber =
+                factory.CreateAccount(2000m, BankCards.saving);
+
+            BankAccount? firstAccount = factory.GetAccount(firstNumber);
+            BankAccount? secondAccount = factory.GetAccount(secondNumber);
+
+            if (firstAccount == null || secondAccount == null)
+            {
+                Console.WriteLine("Не удалось создать счета для проверки.");
+                return;
+            }
+
+            Console.WriteLine("\nПервый счет:");
+            Console.WriteLine(firstAccount.ToString());
+
+            Console.WriteLine("\nВторой счет:");
+            Console.WriteLine(secondAccount.ToString());
+
+            Console.WriteLine("\nПроверка оператора ==:");
+            Console.WriteLine(
+                $"Первый счет == первый счет: {firstAccount == firstAccount}");
+            Console.WriteLine(
+                $"Первый счет == второй счет: {firstAccount == secondAccount}");
+
+            Console.WriteLine("\nПроверка оператора !=:");
+            Console.WriteLine(
+                $"Первый счет != второй счет: {firstAccount != secondAccount}");
+            Console.WriteLine(
+                $"Первый счет != первый счет: {firstAccount != firstAccount}");
+
+            Console.WriteLine("\nПроверка Equals():");
+            Console.WriteLine(
+                $"Первый счет Equals(первый счет): " +
+                $"{firstAccount.Equals(firstAccount)}");
+            Console.WriteLine(
+                $"Первый счет Equals(второй счет): " +
+                $"{firstAccount.Equals(secondAccount)}");
+
+            Console.WriteLine("\nПроверка GetHashCode():");
+            Console.WriteLine(
+                $"Хеш-код первого счета: {firstAccount.GetHashCode()}");
+            Console.WriteLine(
+                $"Хеш-код второго счета: {secondAccount.GetHashCode()}");
         }
 
         static BankAccount? ChooseAccount(
